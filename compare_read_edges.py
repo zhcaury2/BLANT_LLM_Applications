@@ -72,7 +72,7 @@ def load_counts(path: Path) -> dict[int, float]:
     return {int(g): float(c) for c, g in (l.split() for l in path.read_text().splitlines() if len(l.split()) == 2)}
 
 
-def plot(blocks: list[int], ids: list[int], counts: np.ndarray, out: Path, title: str) -> None:
+def plot(blocks: list[int], ids: list[int], counts: np.ndarray, out: Path, title: str, top: int) -> None:
     conc = counts / counts.sum(1, keepdims=True)
     sim = 1 - 0.5 * np.abs(conc[:, None, :] - conc[None, :, :]).sum(2)
 
@@ -81,12 +81,15 @@ def plot(blocks: list[int], ids: list[int], counts: np.ndarray, out: Path, title
     fig.colorbar(im, ax=a1, label="graphlet similarity (1 - TVD)", fraction=0.046)
     a1.set(title="R_in -> hidden graphlets: block i vs block j", xlabel="block j", ylabel="block i")
 
+    # Bars: only the `top` most common graphlet types (the heatmap above uses all of them).
+    shown = np.argsort(counts.sum(0))[::-1][:top]
     x = np.arange(len(blocks))
-    w = 0.8 / len(ids)
-    for g, gid in enumerate(ids):
-        a2.bar(x + (g - (len(ids) - 1) / 2) * w, counts[:, g], w, label=f"graphlet {gid}")
+    w = 0.8 / len(shown)
+    for s, g in enumerate(shown):
+        a2.bar(x + (s - (len(shown) - 1) / 2) * w, counts[:, g], w, label=f"graphlet {ids[g]}")
+    which = f"top {len(shown)} of {len(ids)} graphlet types" if len(shown) < len(ids) else f"all {len(ids)} graphlet types"
     a2.set(yscale="log", xticks=x, xticklabels=blocks, xlim=(-0.6, len(blocks) - 0.4), xlabel="block",
-           ylabel="estimated count (BLANT -F a)", title="Graphlet counts per block")
+           ylabel="estimated count (BLANT -F a)", title=f"Graphlet counts per block ({which})")
     a2.legend()
     fig.suptitle(title)
     fig.tight_layout()
@@ -106,6 +109,7 @@ def main() -> None:
     ap.add_argument("--work", type=Path, default=Path("data/read_compare/read_graphs"),
                     help="where read subgraphs and BLANT outputs go")
     ap.add_argument("--out", type=Path, help="figure path (default data/read_compare/<run>__graphlet_counts_k<K>.png)")
+    ap.add_argument("--top", type=int, default=10, help="bar chart shows this many most common graphlet types (default 10)")
     ap.add_argument("--force", action="store_true", help="rerun BLANT even if its output exists")
     args = ap.parse_args()
     if args.wsl_distro is None and not Path(args.blant).expanduser().is_file():
@@ -134,7 +138,7 @@ def main() -> None:
     counts = np.array([[c.get(g, 0.0) for g in ids] for c in per_block])
     out = args.out or Path("data/read_compare") / f"{args.graphs.name}__graphlet_counts_k{args.k}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    plot(blocks, ids, counts, out, f"{args.graphs.name}  p={args.p:g}%  k={args.k}")
+    plot(blocks, ids, counts, out, f"{args.graphs.name}  p={args.p:g}%  k={args.k}", args.top)
     print(f"Saved {out.resolve()}")
 
 
