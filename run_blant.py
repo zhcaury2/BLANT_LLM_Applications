@@ -7,15 +7,15 @@ standard library, so no venv is needed here.
 
 For every  .../<run>/blocks/blockNN/p<P>/graph.el  (and stacked_*/p<P>/graph.el) under --graphs:
     blant -k K -s MCMC -F c -n N -r SEED graph.el   >  blant_k<K>.txt     (next to graph.el)
-Then all results go into one table, <graphs>/blant_results.csv:
+Then all results go into one table, <graphs>/blant_results.csv (one model's graphs/ folder, see layout.py):
     run, control, graph, block, p, k, graphlet_id, concentration
 
 Examples:
   # every block, trained + control, graphlet sizes 5, 6 and 7
-  python3 run_blant.py --graphs data/binary --blant external/BLANT/blant -k 5 6 7
+  python3 run_blant.py --graphs data/Qwen3.5-4B-Base/graphs --blant external/BLANT/blant -k 5 6 7
 
   # just the threshold sweep on block 0
-  python3 run_blant.py --graphs data/binary --only block00 -k 5
+  python3 run_blant.py --graphs data/Qwen3.5-4B-Base/graphs --only block00 -k 5
 """
 from __future__ import annotations
 
@@ -84,7 +84,8 @@ def parse_output(path: Path) -> list[tuple[int, float]]:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--graphs", default="data/binary", help="folder build_graph.py wrote to")
+    ap.add_argument("--graphs", required=True,
+                    help="one model's graphs folder, e.g. data/Qwen3.5-4B-Base/graphs")
     ap.add_argument("--blant", default="external/BLANT/blant", help="path to the blant program")
     ap.add_argument("-k", type=int, nargs="+", default=[5], help="graphlet sizes, 3-7 (8 needs the k=8 tables)")
     ap.add_argument("-n", type=int, default=1_000_000, help="number of samples per run (default 1,000,000)")

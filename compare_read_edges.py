@@ -13,11 +13,11 @@ Then draw one figure:
 BLANT runs directly on Linux / macOS. On Windows it runs inside WSL (--wsl-distro).
 
 Examples:
-  python3 compare_read_edges.py --graphs data/binary/Qwen__Qwen3.5-4B-Base__gate-combined \
+  python3 compare_read_edges.py --graphs data/Qwen3.5-4B-Base/graphs/Qwen__Qwen3.5-4B-Base__gate-combined \
       --blant ~/BLANT/blant --p 0.5
 
   # Windows, BLANT built inside WSL (give the blant path as WSL sees it)
-  python compare_read_edges.py --graphs data/binary/Qwen__Qwen3.5-4B-Base__gate-combined \
+  python compare_read_edges.py --graphs data/Qwen3.5-4B-Base/graphs/Qwen__Qwen3.5-4B-Base__gate-combined \
       --blant /home/<you>/BLANT/blant --wsl-distro Ubuntu
 """
 from __future__ import annotations
@@ -31,6 +31,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+
+import layout
 
 
 def residual_width(block_dir: Path) -> int:
@@ -106,12 +108,15 @@ def main() -> None:
     ap.add_argument("-k", type=int, default=5, help="graphlet size (default 5)")
     ap.add_argument("-n", type=int, default=5_000_000, help="BLANT samples per block (default 5,000,000)")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--work", type=Path, default=Path("data/read_compare/read_graphs"),
-                    help="where read subgraphs and BLANT outputs go")
-    ap.add_argument("--out", type=Path, help="figure path (default data/read_compare/<run>__graphlet_counts_k<K>.png)")
+    ap.add_argument("--work", type=Path,
+                    help="where read subgraphs and BLANT outputs go (default data/<model>/read_compare/read_graphs)")
+    ap.add_argument("--out", type=Path,
+                    help="figure path (default data/<model>/read_compare/<run>__graphlet_counts_k<K>.png)")
     ap.add_argument("--top", type=int, default=10, help="bar chart shows this many most common graphlet types (default 10)")
     ap.add_argument("--force", action="store_true", help="rerun BLANT even if its output exists")
     args = ap.parse_args()
+    results = layout.model_dir_for_graphs(args.graphs) / "read_compare"
+    args.work = args.work or results / "read_graphs"
     if args.wsl_distro is None and not Path(args.blant).expanduser().is_file():
         raise SystemExit(f"Can't find blant at {args.blant}. Pass --blant (and --wsl-distro on Windows).")
     if args.wsl_distro is None:
@@ -136,7 +141,7 @@ def main() -> None:
 
     ids = sorted(g for g in set().union(*per_block) if any(c.get(g, 0) > 0 for c in per_block))
     counts = np.array([[c.get(g, 0.0) for g in ids] for c in per_block])
-    out = args.out or Path("data/read_compare") / f"{args.graphs.name}__graphlet_counts_k{args.k}.png"
+    out = args.out or results / f"{args.graphs.name}__graphlet_counts_k{args.k}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     plot(blocks, ids, counts, out, f"{args.graphs.name}  p={args.p:g}%  k={args.k}", args.top)
     print(f"Saved {out.resolve()}")

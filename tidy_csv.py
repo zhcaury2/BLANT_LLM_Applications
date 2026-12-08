@@ -6,7 +6,7 @@ The raw file has one row per (graph, graphlet type), including many all-zero typ
 per graph and one column per graphlet type, rounded, with types that are zero everywhere dropped.
 Your original CSV is never modified. Rounding is for reading only: rows may no longer sum to exactly 1.
 
-  python tidy_csv.py data/binary/blant_results.csv
+  python tidy_csv.py data/Qwen3.5-4B-Base/graphs/blant_results.csv
   python tidy_csv.py a.csv b.csv --decimals 3 --keep-zero
 
 Writes tables/tidy_results.csv (for spreadsheets) and tables/tidy_results.txt (aligned columns, for reading).

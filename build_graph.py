@@ -30,7 +30,7 @@ Examples:
   python build_graph.py --model Qwen/Qwen3.5-0.8B-Base --list
   python build_graph.py --model ~/models/qwen3.5-4b --list
 
-Output (under --out, default data/binary):
+Output (under --out, default data/<model>/graphs, e.g. data/Qwen3.5-4B-Base/graphs; see layout.py):
   <model>__gate-<rule>[__random-init]/
       meta.json
       blocks/block07/nodes.tsv          integer id -> readable name (e.g. "H.512")
@@ -51,6 +51,8 @@ from pathlib import Path
 import numpy as np
 import torch
 from safetensors import safe_open
+
+import layout
 
 SCRIPT_VERSION = "0.2.0-qwen"
 DEFAULT_MODEL = "Qwen/Qwen3.5-4B-Base"
@@ -396,11 +398,13 @@ def parse_args(argv=None):
     ap.add_argument("--mode", choices=("blocks", "stacked", "both"), default="blocks")
     ap.add_argument("--control", action="store_true", help="also build the random-init control")
     ap.add_argument("--seed", type=int, default=0, help="seed for the random-init control")
-    ap.add_argument("--out", default="data/binary", help="output root folder")
+    ap.add_argument("--out", help="output root folder (default data/<model>/graphs, see layout.py)")
     ap.add_argument("--list", action="store_true", help="print the model's MLP layout and exit")
     args = ap.parse_args(argv)
     if any(not 0 < p <= 100 for p in args.p):
         ap.error("--p values must be in (0, 100]")
+    if args.out is None:
+        args.out = str(layout.model_dir(args.model) / "graphs")
     return args
 
 

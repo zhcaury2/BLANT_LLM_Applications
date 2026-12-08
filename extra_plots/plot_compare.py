@@ -2,7 +2,7 @@
 """
 plot_compare.py - bar chart of trained vs random graphlet concentrations, one panel per threshold p.
 
-  python extra_plots/plot_compare.py data/binary/blant_results.csv
+  python extra_plots/plot_compare.py data/Qwen3.5-4B-Base/graphs/blant_results.csv
   python extra_plots/plot_compare.py a.csv b.csv --block 12 --top 8
 
 Writes compare_<run>_k<K>_<block>.png.
