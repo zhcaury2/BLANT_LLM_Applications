@@ -3,8 +3,8 @@
 plot_results.py - MAIN plot: graphlet type on x, one curve per threshold p, y = concentration.
 This is the plot from the whiteboard. It reads the blant_results.csv that run_blant.py writes.
 
-  python plot_results.py data/binary/blant_results.csv
-  python plot_results.py data/binary/blant_results.csv --ps 0.05 0.1 --log --with-control
+  python plot_results.py data/Qwen3.5-4B-Base/graphs/blant_results.csv
+  python plot_results.py data/Qwen3.5-4B-Base/graphs/blant_results.csv --ps 0.05 0.1 --log --with-control
   python plot_results.py mine.csv calvin.csv ben.csv --extras      # also run the other plots below
 
 Writes board_<run>_k<K>_<block>.png.  p is a PERCENT (p=0.1 means the strongest 0.1% of weights).

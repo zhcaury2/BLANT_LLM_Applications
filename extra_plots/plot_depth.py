@@ -3,7 +3,7 @@
 plot_depth.py - the top graphlet types across blocks (early to late), trained solid vs random dashed.
 Needs a run with 2+ blocks. One figure per run and k, at one threshold p.
 
-  python extra_plots/plot_depth.py data/binary/blant_results.csv --p 0.5
+  python extra_plots/plot_depth.py data/Qwen3.5-4B-Base/graphs/blant_results.csv --p 0.5
 
 Writes depth_<run>_k<K>_p<P>.png.
 """
